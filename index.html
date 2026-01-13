@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend 5-Dars: HTML Semantikasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600;700&family=Nunito:wght@400;700;900&family=Fira+Code:wght@400;700&display=swap');
+    
+    body { font-family: 'Nunito', sans-serif; overflow: hidden; margin: 0; color: #2d3436; }
+    
+    /* --- BACKGROUND --- */
+    .animated-bg {
+      background-color: #1a1a2e;
+      background-image: 
+      radial-gradient(#16213e 1px, transparent 1px),
+      linear-gradient(to bottom right, #0f3460, #1a1a2e);
+      background-size: 30px 30px, cover;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    
+    .floating-icon {
+      position: absolute;
+      color: rgba(233, 69, 96, 0.15);
+      font-size: 2rem;
+      animation: float 8s ease-in-out infinite;
+      z-index: 0;
+    }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    
+    /* --- SLIDE CARD --- */
+    .slide-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      width: 95%; height: 90%;
+      box-shadow: 0 0 50px rgba(233, 69, 96, 0.2);
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      border: 4px solid #e94560;
+      overflow-y: auto;
+      position: relative;
+      z-index: 10;
+    }
+    @media (min-width: 768px) { .slide-card { border-radius: 30px; width: 90%; height: 85%; padding: 40px; } }
+    .slide-card.active { display: flex; animation: zoomIn 0.5s; }
+    
+    /* --- TYPOGRAPHY --- */
+    h1 { font-family: 'Fredoka', sans-serif; }
+    .code-font { font-family: 'Fira Code', monospace; }
+    
+    /* --- INTERACTIVE CARDS --- */
+    .tag-card {
+      background: #fdf2f2; border: 2px solid #fecaca; border-radius: 12px; padding: 20px;
+      transition: all 0.3s; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .tag-card:hover { transform: translateY(-5px); border-color: #e94560; box-shadow: 0 10px 20px rgba(233, 69, 96, 0.2); background: white; }
+    
+    /* --- BUTTONS --- */
+    .nav-btn {
+      position: absolute; bottom: 20px; padding: 10px 20px; border-radius: 50px; font-weight: bold; border: none; cursor: pointer; transition: all 0.3s; z-index: 20; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+    .prev-btn { left: 20px; background: #16213e; color: #a0aec0; }
+    .prev-btn:hover { background: #0f3460; }
+    .next-btn { right: 20px; background: #e94560; color: white; }
+    .next-btn:hover { background: #ff2e63; transform: scale(1.05); }
+    
+    /* --- LOGO --- */
+    .logo { position: fixed; top: 45px; left: 25px; width: 60px; z-index: 50; }
+    @media (min-width: 768px) { .logo { width: 120px; top: 90px; left: 95px; } }
+    
+    /* --- MODAL --- */
+    #infoModal {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85);
+      display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(8px);
+    }
+    .modal-content {
+      background: white; padding: 30px; border-radius: 20px; max-width: 600px; width: 90%;
+      text-align: center; position: relative; animation: rubberBand 0.5s; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .close-modal { position: absolute; top: 15px; right: 20px; font-size: 35px; cursor: pointer; color: #555; transition: 0.2s; }
+    .close-modal:hover { color: #e94560; transform: scale(1.2); }
+    #modalImg { max-height: 50vh; object-fit: contain; margin-top: 15px; border-radius: 10px; }
+    
+    /* --- PROGRESS BAR --- */
+    .progress-container { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: rgba(255,255,255,0.1); z-index: 20; }
+    .progress-bar { height: 100%; background: #e94560; width: 0%; transition: width 0.5s; }
+    
+    /* --- SEMANTIC LAYOUT --- */
+    .semantic-layout {
+      display: grid;
+      grid-template-areas: 
+      "header header"
+      "nav nav"
+      "main aside"
+      "footer footer";
+      gap: 10px;
+      width: 100%;
+      height: 300px;
+      border: 2px dashed #cbd5e1;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .sem-box {
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px; color: white; font-weight: bold; font-family: 'Fira Code', monospace;
+      cursor: pointer; transition: transform 0.2s;
+    }
+    .sem-box:hover { transform: scale(1.02); filter: brightness(1.1); }
+    
+  </style>
+</head>
+<body>
+  
+  <div class="animated-bg">
+    <div class="progress-container"><div class="progress-bar"></div></div>
+    
+    <!-- Floating Icons -->
+    <i class="fas fa-sitemap floating-icon" style="top: 10%; left: 10%; animation-duration: 8s;"></i>
+    <i class="fab fa-google floating-icon" style="top: 20%; right: 20%; animation-duration: 12s;"></i>
+    <i class="fas fa-image floating-icon" style="bottom: 15%; left: 15%; animation-duration: 10s;"></i>
+    <i class="fas fa-video floating-icon" style="bottom: 10%; right: 10%; animation-duration: 15s;"></i>
+    
+    <!-- LOGO -->
+    <img src="logo.png" alt="PDP Junior" class="logo animate__animated animate__fadeInLeft">
+    
+    <!-- MODAL -->
+    <div id="infoModal" onclick="closeModal()">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle" class="text-3xl font-bold mb-4 text-[#e94560]"></h2>
+        <p id="modalDesc" class="text-lg text-gray-600 mb-4"></p>
+        <img id="modalImg" src="" class="mx-auto rounded-lg shadow-md hidden">
+      </div>
+    </div>
+    
+    <!-- 1. KIRISH -->
+    <div class="slide-card active" id="slide1">
+      <div class="flex flex-col items-center justify-center h-full text-center py-10">
+        <div class="bg-red-100 p-8 rounded-full mb-6 animate__animated animate__pulse animate__infinite">
+          <i class="fas fa-cubes text-8xl text-[#e94560]"></i>
+        </div>
+        <h1 class="text-4xl md:text-7xl font-black mb-4 text-[#2d3436]">HTML <span class="text-[#e94560]">MANTIQI</span> 🧠</h1>
+        <h2 class="text-xl md:text-3xl text-gray-500 font-bold animate__animated animate__fadeInUp animate__delay-1s">5-Dars: Semantika va Media</h2>
+        <button onclick="changeSlide(1)" class="mt-10 bg-[#e94560] text-white text-lg md:text-xl px-10 py-4 rounded-full font-bold shadow-xl hover:bg-[#ff2e63] transition transform hover:scale-110 animate__animated animate__bounceIn animate__delay-2s">
+          Boshladik! 🚀
+        </button>
+      </div>
+    </div>
+    
+    <!-- 2. BILASIZMI? -->
+    <div class="slide-card" id="slide2">
+      <h1 class="text-3xl md:text-6xl font-black text-center mb-8 text-yellow-500">BILASIZMI? 🤯</h1>
+      <div class="flex flex-col items-center justify-center h-full pb-10">
+        <div class="bg-white p-6 md:p-8 rounded-full shadow-2xl mb-6 border-4 border-yellow-400 animate__animated animate__tada">
+          <i class="fab fa-google text-6xl md:text-7xl text-blue-500"></i>
+        </div>
+        <div class="bg-gray-100 p-6 md:p-8 rounded-3xl border-l-8 border-yellow-400 max-w-4xl text-center shadow-md">
+          <p class="text-xl md:text-2xl font-bold text-gray-700">
+            Google roboti... <br>
+            <span class="text-3xl md:text-4xl text-[#e94560] font-black block my-3">KO'R EMAS!</span>
+          </p>
+          <p class="text-gray-600 mt-4 text-base md:text-lg">
+            U saytning faqat kodini o'qiydi. Agar biz <strong>Semantik teglar</strong> ishlatsak, Google saytimizni tushunadi va qidiruvda birinchi o'ringa chiqaradi (SEO).
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 3. SEMANTIKA NIMA? -->
+    <div class="slide-card" id="slide3">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-8 text-purple-600">SEMANTIKA NIMA? 🤔</h1>
+      <p class="text-center text-gray-500 mb-8 text-lg">Semantika = "Ma'no" degani. Brauzerga qutining ichida nima borligini aytish.</p>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 h-full pb-20 overflow-y-auto px-4">
+        <!-- No-Semantik -->
+        <div class="bg-gray-100 p-6 rounded-2xl border-t-8 border-gray-400 shadow-lg text-center opacity-80">
+          <h3 class="text-2xl font-bold text-gray-600 mb-4 flex items-center justify-center"><i class="fas fa-question-circle mr-2"></i> NO-SEMANTIK</h3>
+          <p class="mb-4 font-semibold text-gray-500">Hamma narsa bir xil qutida.</p>
+          <div class="code-font bg-white text-gray-600 p-3 rounded-lg mb-2 text-sm border border-gray-300">
+            &lt;div&gt; Logo &lt;/div&gt;
+          </div>
+          <div class="code-font bg-white text-gray-600 p-3 rounded-lg mb-2 text-sm border border-gray-300">
+            &lt;div&gt; Yangilik &lt;/div&gt;
+          </div>
+          <div class="code-font bg-white text-gray-600 p-3 rounded-lg text-sm border border-gray-300">
+            &lt;div&gt; Telefon &lt;/div&gt;
+          </div>
+          <p class="text-sm text-red-500 mt-4 font-bold">Google: "Bu nima ekan?" 🤷‍♂️</p>
+        </div>
+        
+        <!-- Semantik -->
+        <div class="bg-green-50 p-6 rounded-2xl border-t-8 border-green-500 shadow-lg text-center transform scale-105">
+          <h3 class="text-2xl font-bold text-green-600 mb-4 flex items-center justify-center"><i class="fas fa-check-circle mr-2"></i> SEMANTIK</h3>
+          <p class="mb-4 font-semibold text-gray-600">Har bir qutining o'z nomi bor.</p>
+          <div class="code-font bg-green-100 text-green-700 p-3 rounded-lg mb-2 text-sm border border-green-300">
+            &lt;header&gt; Logo &lt;/header&gt;
+          </div>
+          <div class="code-font bg-blue-100 text-blue-700 p-3 rounded-lg mb-2 text-sm border border-blue-300">
+            &lt;article&gt; Yangilik &lt;/article&gt;
+          </div>
+          <div class="code-font bg-yellow-100 text-yellow-700 p-3 rounded-lg text-sm border border-yellow-300">
+            &lt;footer&gt; Telefon &lt;/footer&gt;
+          </div>
+          <p class="text-sm text-green-600 mt-4 font-bold">Google: "Tushunarli! Rahmat!" 👍</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 4. SEMANTIK TEGLAR XARITASI -->
+    <div class="slide-card" id="slide4">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-6 text-blue-600">SAYT XARITASI 🗺️</h1>
+      <p class="text-center text-gray-500 mb-6">Har bir qismni bosib ko'ring!</p>
+      
+      <div class="flex justify-center h-full pb-20 overflow-y-auto">
+        <div class="semantic-layout w-full md:w-3/4 max-w-2xl bg-gray-100 shadow-2xl">
+          <div onclick="showModal('HEADER', 'Saytning boshi. Logo va menyu shu yerda bo\'ladi.', null)" class="sem-box bg-red-400" style="grid-area: header;">&lt;header&gt;</div>
+          <div onclick="showModal('NAV', 'Navigatsiya. Boshqa sahifalarga o\'tish tugmalari.', null)" class="sem-box bg-orange-400" style="grid-area: nav;">&lt;nav&gt;</div>
+          <div onclick="showModal('MAIN', 'Asosiy qism. Saytning eng muhim ma\'lumotlari shu yerda.', null)" class="sem-box bg-green-500" style="grid-area: main;">
+            &lt;main&gt; 
+            <br> (&lt;section&gt;, &lt;article&gt;)
+          </div>
+          <div onclick="showModal('ASIDE', 'Yon tomon. Reklama yoki qo\'shimcha ma\'lumotlar.', null)" class="sem-box bg-purple-400" style="grid-area: aside;">&lt;aside&gt;</div>
+          <div onclick="showModal('FOOTER', 'Saytning oyog\'i. Telefon raqam, manzil va mualliflik huquqi.', null)" class="sem-box bg-blue-500" style="grid-area: footer;">&lt;footer&gt;</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 5. SEO VA O'QILUVCHANLIK -->
+    <div class="slide-card" id="slide5">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-8 text-indigo-600">NEGA BU KERAK? 🚀</h1>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 px-4 h-full pb-20 overflow-y-auto">
+        <div class="bg-indigo-50 p-6 rounded-2xl border-l-8 border-indigo-500 shadow-md">
+          <div class="flex items-center mb-4">
+            <i class="fas fa-search-dollar text-4xl text-indigo-600 mr-4"></i>
+            <h3 class="text-2xl font-bold text-indigo-700">SEO (Qidiruv)</h3>
+          </div>
+          <p class="text-gray-700 text-lg">
+            Google qidiruvida saytingiz yuqorida chiqadi. Bu ko'proq odam kiradi degani!
+          </p>
+        </div>
+        
+        <div class="bg-teal-50 p-6 rounded-2xl border-l-8 border-teal-500 shadow-md">
+          <div class="flex items-center mb-4">
+            <i class="fas fa-blind text-4xl text-teal-600 mr-4"></i>
+            <h3 class="text-2xl font-bold text-teal-700">O'qiluvchanlik (Accessibility)</h3>
+          </div>
+          <p class="text-gray-700 text-lg">
+            Ko'zi ojizlar uchun maxsus dasturlar (Screen Readers) saytni to'g'ri o'qib beradi. Bu insoniylik!
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 6. RASM (IMG) VA ALT -->
+    <div class="slide-card" id="slide6">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-8 text-pink-500">RASM SIRLARI 🖼️</h1>
+      
+      <div class="flex flex-col md:flex-row gap-10 px-4 md:px-20 h-full pb-20 overflow-y-auto">
+        <div class="w-full md:w-1/2 bg-white p-6 rounded-2xl shadow-lg border-2 border-pink-200">
+          <div class="code-font bg-gray-800 text-white p-4 rounded-lg mb-4 text-sm overflow-x-auto">
+            &lt;img src="cat.jpg" <span class="text-yellow-400">alt="Mening mushugim"</span>&gt;
+          </div>
+          <div class="space-y-4">
+            <div class="flex items-start">
+              <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+              <p class="text-gray-600"><strong>src:</strong> Rasm manzili.</p>
+            </div>
+            <div class="flex items-start bg-yellow-50 p-3 rounded-lg border border-yellow-200">
+              <i class="fas fa-info-circle text-yellow-500 mt-1 mr-3"></i>
+              <p class="text-gray-700"><strong>alt (Alternative):</strong> Rasm ochilmasa yoki Google o'qishi uchun matn. Bu juda muhim!</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="w-full md:w-1/2 flex flex-col items-center justify-center text-center">
+          <div class="relative w-48 h-32 bg-gray-200 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-400 mb-4">
+            <span class="text-gray-500 font-bold">XATO: Rasm yo'q</span>
+            <i class="fas fa-image text-4xl text-gray-300 absolute opacity-20"></i>
+          </div>
+          <p class="text-gray-600">Agar rasm ochilmasa, brauzer <strong>alt</strong> dagi yozuvni ko'rsatadi: <br> <span class="font-bold text-pink-600">"Mening mushugim"</span></p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 7. VIDEO, AUDIO va IFRAME -->
+    <div class="slide-card" id="slide7">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-8 text-orange-500">MEDIA DUNYOSI 🎬🎵</h1>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 px-4 h-full pb-20 overflow-y-auto">
+        <!-- Video -->
+        <div onclick="showModal('Video Tegi', 'video src=\'film.mp4\' controls. Controls - bu pleyer tugmalari (Play, Pause).', null)" class="tag-card group">
+          <i class="fas fa-film text-4xl text-orange-500 mb-3"></i>
+          <h3 class="text-xl font-bold text-gray-700">&lt;video&gt;</h3>
+          <p class="text-sm text-gray-500 mt-2">Video qo'yish.</p>
+          <div class="code-font text-xs bg-gray-100 p-2 rounded mt-2">controls, autoplay, loop</div>
+        </div>
+        
+        <!-- Audio -->
+        <div onclick="showModal('Audio Tegi', 'audio src=\'music.mp3\' controls. Faqat ovoz chiqadi.', null)" class="tag-card group">
+          <i class="fas fa-music text-4xl text-purple-500 mb-3"></i>
+          <h3 class="text-xl font-bold text-gray-700">&lt;audio&gt;</h3>
+          <p class="text-sm text-gray-500 mt-2">Musiqa qo'yish.</p>
+          <div class="code-font text-xs bg-gray-100 p-2 rounded mt-2">controls, muted</div>
+        </div>
+        
+        <!-- Iframe (YouTube) -->
+        <div onclick="showModal('Iframe Tegi', 'Boshqa saytni (masalan YouTube) o\'z saytimiz ichida ko\'rsatish. Oyna ichida oyna.', null)" class="tag-card group bg-red-50 border-red-200">
+          <i class="fab fa-youtube text-4xl text-red-600 mb-3"></i>
+          <h3 class="text-xl font-bold text-gray-700">&lt;iframe&gt;</h3>
+          <p class="text-sm text-gray-500 mt-2">YouTube videosi.</p>
+          <div class="code-font text-xs bg-white p-2 rounded mt-2 border border-red-100">width, height, src</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 8. AMALIYOT: SEMANTIK SAHIFA -->
+    <div class="slide-card" id="slide8">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-6 text-green-600">AMALIY MASHG'ULOT 🛠️</h1>
+      <h2 class="text-xl md:text-2xl text-center text-gray-500 mb-8">Semantik Portfolio</h2>
+      
+      <div class="flex flex-col md:flex-row gap-8 h-full pb-20 overflow-y-auto px-4">
+        <div class="w-full md:w-1/2 space-y-4">
+          <div class="flex items-center gap-4 bg-white p-4 rounded-xl shadow border-l-4 border-blue-500">
+            <div class="bg-blue-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">1</div>
+            <p>VS Code ni ochamiz va yangi fayl yaratamiz.</p>
+          </div>
+          <div class="flex items-center gap-4 bg-white p-4 rounded-xl shadow border-l-4 border-green-500">
+            <div class="bg-green-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">2</div>
+            <p><code>&lt;header&gt;</code> ichiga ismingizni (h1) yozing.</p>
+          </div>
+          <div class="flex items-center gap-4 bg-white p-4 rounded-xl shadow border-l-4 border-yellow-500">
+            <div class="bg-yellow-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">3</div>
+            <p><code>&lt;main&gt;</code> ichiga rasm (img) va ma'lumot (p) qo'ying.</p>
+          </div>
+          <div class="flex items-center gap-4 bg-white p-4 rounded-xl shadow border-l-4 border-purple-500">
+            <div class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">4</div>
+            <p><code>&lt;footer&gt;</code> ichiga telefon raqam yozing.</p>
+          </div>
+        </div>
+        
+        <div class="w-full md:w-1/2 bg-[#1e1e1e] p-6 rounded-xl border-2 border-gray-600 shadow-2xl relative overflow-x-auto">
+          <div class="absolute top-2 left-2 flex gap-2">
+            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+          </div>
+          <pre class="text-gray-300 font-mono text-xs md:text-sm mt-6">
+            &lt;body&gt;
+            <span class="text-red-400">&lt;header&gt;</span>
+            &lt;h1&gt;Ali Valiyev&lt;/h1&gt;
+            <span class="text-red-400">&lt;/header&gt;</span>
+            
+            <span class="text-green-400">&lt;main&gt;</span>
+            &lt;img src="me.jpg" alt="Ali rasmi"&gt;
+            &lt;p&gt;Men dasturchiman!&lt;/p&gt;
+            <span class="text-green-400">&lt;/main&gt;</span>
+            
+            <span class="text-blue-400">&lt;footer&gt;</span>
+            &lt;p&gt;Tel: +998901234567&lt;/p&gt;
+            <span class="text-blue-400">&lt;/footer&gt;</span>
+            &lt;/body&gt;
+          </pre>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 9. UYGA VAZIFA -->
+    <div class="slide-card" id="slide9">
+      <div class="flex flex-col items-center justify-center h-full text-center pb-20">
+        <i class="fas fa-home text-8xl text-[#e94560] mb-6 animate__animated animate__bounceIn"></i>
+        <h1 class="text-4xl md:text-6xl font-black mb-6 text-[#2d3436]">UYGA VAZIFA 🏠</h1>
+        
+        <div class="bg-white p-8 rounded-3xl shadow-xl border-t-8 border-[#e94560] w-full max-w-2xl mx-4 text-left">
+          <ul class="space-y-4 text-lg md:text-xl text-gray-700">
+            <li class="flex items-start">
+              <i class="fas fa-check-circle text-green-500 mr-4 mt-1"></i>
+              <span><strong>To'liq Sahifa:</strong> Darsdagi kodni to'ldirib, chiroyli holatga keltirish.</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fab fa-youtube text-red-500 mr-4 mt-1"></i>
+              <span><strong>YouTube Video:</strong> O'zingiz yoqtirgan video (masalan, futbol yoki multfilm)ni <code>iframe</code> orqali qo'shish.</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fas fa-image text-blue-500 mr-4 mt-1"></i>
+              <span><strong>Alt Attribute:</strong> Barcha rasmlarga <code>alt</code> yozilganini tekshirish.</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fas fa-keyboard text-purple-500 mr-4 mt-1"></i>
+              <span><strong>TypingClub:</strong> 25-bosqichgacha.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    
+    <!-- NAVIGATSIYA -->
+    <button class="nav-btn prev-btn" onclick="changeSlide(-1)"><i class="fas fa-arrow-left"></i> Ortga</button>
+    <button class="nav-btn next-btn" onclick="changeSlide(1)">Oldinga <i class="fas fa-arrow-right"></i></button>
+    
+  </div>
+  
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-card');
+    const progressBar = document.querySelectorAll('.progress-bar');
+    
+    function updateProgressBar() {
+      progressBar.forEach(bar => {
+        let width = ((currentSlide + 1) / slides.length) * 100;
+        bar.style.width = width + '%';
+      });
+    }
+    
+    function changeSlide(dir) {
+      slides[currentSlide].classList.remove('active');
+      currentSlide += dir;
+      if (currentSlide >= slides.length) currentSlide = slides.length - 1;
+      if (currentSlide < 0) currentSlide = 0;
+      slides[currentSlide].classList.add('active');
+      updateProgressBar();
+    }
+    
+    function showModal(title, desc, img) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalDesc').innerText = desc;
+      const imgEl = document.getElementById('modalImg');
+      if(img) {
+        imgEl.src = img;
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+      }
+      document.getElementById('infoModal').style.display = 'flex';
+    }
+    
+    function closeModal() {
+      document.getElementById('infoModal').style.display = 'none';
+    }
+    
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'ArrowRight') changeSlide(1);
+      if(e.key === 'ArrowLeft') changeSlide(-1);
+      if(e.key === 'Escape') closeModal();
+    });
+    
+    updateProgressBar();
+  </script>
+  
+</body>
+</html>
